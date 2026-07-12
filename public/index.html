@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Content Policy Risk Scanner</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo-icon">🛡️</span>
+        <h1 class="logo-text">Content<span>Scan</span></h1>
+      </div>
+      <nav class="nav-menu">
+        <button class="nav-item active" data-tab="analyze-tab">
+          <span class="nav-icon">🔍</span> Quét Nội Dung
+        </button>
+        <button class="nav-item" data-tab="history-tab">
+          <span class="nav-icon">⏳</span> Lịch Sử Quét
+        </button>
+        <button class="nav-item" data-tab="rules-tab">
+          <span class="nav-icon">📋</span> Danh Sách Luật
+        </button>
+        <button class="nav-item" data-tab="settings-tab">
+          <span class="nav-icon">⚙️</span> Cấu Hình Hệ Thống
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="status-indicator offline" id="system-status-badge">
+          <span class="indicator-dot"></span>
+          <span class="indicator-text">Loading status...</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Tab 1: Analyze Editor -->
+      <section id="analyze-tab" class="tab-panel active">
+        <div class="dashboard-grid">
+          <!-- Editor Panel -->
+          <div class="card editor-card">
+            <div class="card-header">
+              <h2>Trình kiểm soạn thảo</h2>
+              <span class="char-counter" id="char-count">0/5000</span>
+            </div>
+            
+            <div class="editor-wrapper">
+              <textarea id="editor-input" placeholder="Dán caption, kịch bản video hoặc hashtag của bạn vào đây..." maxlength="5000"></textarea>
+            </div>
+
+            <div class="editor-options">
+              <div class="option-group">
+                <label class="group-title">Nền tảng mục tiêu</label>
+                <div class="checkbox-grid">
+                  <label class="checkbox-container">
+                    <input type="checkbox" name="platform" value="tiktok" checked>
+                    <span class="checkbox-checkmark"></span>
+                    TikTok
+                  </label>
+                  <label class="checkbox-container">
+                    <input type="checkbox" name="platform" value="facebook" checked>
+                    <span class="checkbox-checkmark"></span>
+                    Facebook
+                  </label>
+                  <label class="checkbox-container">
+                    <input type="checkbox" name="platform" value="instagram">
+                    <span class="checkbox-checkmark"></span>
+                    Instagram
+                  </label>
+                </div>
+              </div>
+
+              <div class="option-group">
+                <label class="group-title">Loại bài đăng</label>
+                <select id="content-type">
+                  <option value="caption">Caption/Post ngắn</option>
+                  <option value="review">Review/Trải nghiệm</option>
+                  <option value="sales">Bán hàng/Quảng cáo</option>
+                  <option value="educational">Kiến thức/Giáo dục</option>
+                  <option value="entertainment">Giải trí/Trend</option>
+                </select>
+              </div>
+
+              <div class="option-group">
+                <label class="group-title">Tùy chọn khai báo</label>
+                <div class="checkbox-grid">
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="opt-sponsored">
+                    <span class="checkbox-checkmark"></span>
+                    Có tài trợ/Tiếp thị liên kết
+                  </label>
+                  <label class="checkbox-container">
+                    <input type="checkbox" id="opt-ai-generated">
+                    <span class="checkbox-checkmark"></span>
+                    Do AI tạo hoặc chỉnh sửa
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <div class="card-actions">
+              <button id="btn-scan" class="btn btn-primary btn-large">
+                <span class="btn-spinner hidden" id="scan-spinner"></span>
+                <span class="btn-text">Quét và phân tích</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Results Panel -->
+          <div class="card results-card empty" id="results-panel">
+            <!-- Empty State -->
+            <div class="empty-state">
+              <div class="empty-icon">🛡️</div>
+              <h3>Sẵn sàng phân tích</h3>
+              <p>Nhập nội dung và bấm "Quét và phân tích" để kiểm tra các rủi ro vi phạm chính sách của nền tảng.</p>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading-state hidden">
+              <div class="spinner-large"></div>
+              <h3>Đang xử lý nội dung...</h3>
+              <p>Hệ thống đang chạy quét quy tắc và phân tích ngữ cảnh AI...</p>
+            </div>
+
+            <!-- Content Results (Hidden initially) -->
+            <div class="results-content hidden">
+              <div class="results-summary-row">
+                <!-- Risk Gauge -->
+                <div class="gauge-container">
+                  <svg viewBox="0 0 100 100" class="gauge">
+                    <circle cx="50" cy="50" r="45" class="gauge-bg"></circle>
+                    <circle cx="50" cy="50" r="45" class="gauge-fill" id="gauge-fill-circle"></circle>
+                  </svg>
+                  <div class="gauge-label">
+                    <span class="gauge-value" id="risk-score">0</span>
+                    <span class="gauge-text" id="risk-level">LOW</span>
+                  </div>
+                </div>
+                <!-- Risk Summary Text -->
+                <div class="summary-details">
+                  <h3 id="result-status-title">Kết quả phân tích</h3>
+                  <p class="summary-text" id="result-summary-desc">Chưa phát hiện rủi ro rõ rệt.</p>
+                  <div class="engine-badge" id="engine-badge-mode">Offline Mode</div>
+                </div>
+              </div>
+
+              <!-- Safe Rewrite section -->
+              <div class="result-section hidden" id="section-rewrite">
+                <div class="section-title">
+                  <h4>💡 Đề xuất viết lại an toàn (AI)</h4>
+                </div>
+                <div class="rewrite-container">
+                  <div class="rewrite-bubble" id="rewrite-text">
+                    Đề xuất văn bản an toàn...
+                  </div>
+                  <button class="btn btn-secondary btn-small" id="btn-copy-rewrite">Copy Bản Viết Lại</button>
+                </div>
+                <div class="rewrite-notes" id="rewrite-notes-list">
+                  <!-- Rewrite notes will be appended here -->
+                </div>
+              </div>
+
+              <!-- Findings Section -->
+              <div class="result-section">
+                <div class="section-title">
+                  <h4>🚩 Các điểm cần lưu ý (<span id="findings-count">0</span>)</h4>
+                </div>
+                <p class="section-subtitle">Bấm vào từng thẻ lỗi bên dưới để tự động highlight và khoanh vùng vị trí cụ thể trên trình biên tập.</p>
+                <div class="findings-list" id="findings-list-container">
+                  <!-- Findings will be appended here -->
+                </div>
+              </div>
+
+              <!-- Checklist Section -->
+              <div class="result-section" id="section-checklist">
+                <div class="section-title">
+                  <h4>✅ Checklist cần hoàn thành trước khi đăng</h4>
+                </div>
+                <ul class="checklist-items" id="checklist-items-container">
+                  <!-- Checklist items -->
+                </ul>
+              </div>
+
+              <!-- Feedback Section -->
+              <div class="result-section border-top">
+                <div class="section-title">
+                  <h4>📈 Ghi nhận kết quả thực tế</h4>
+                </div>
+                <p class="section-subtitle">Sau khi đăng bài lên platform, hãy quay lại đây cập nhật kết quả để giúp tinh chỉnh độ chính xác của hệ thống.</p>
+                <div class="feedback-form">
+                  <select id="feedback-publish-status">
+                    <option value="unknown">Chọn kết quả đăng...</option>
+                    <option value="published_ok">Đăng thành công (Duyệt/Phân phối tốt)</option>
+                    <option value="limited">Nghi bị hạn chế phân phối (Flop/Bóp tương tác)</option>
+                    <option value="removed">Bị xóa bài/Cảnh báo vi phạm tài khoản</option>
+                    <option value="not_published">Không đăng bài này nữa</option>
+                  </select>
+                  <input type="text" id="feedback-note" placeholder="Nhập ghi chú thêm (ví dụ: cảnh báo nhận được, link bài...)">
+                  <button class="btn btn-secondary" id="btn-submit-feedback">Lưu phản hồi</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Scan History -->
+      <section id="history-tab" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2>Lịch sử quét nội dung</h2>
+            <button class="btn btn-secondary btn-small" id="btn-refresh-history">Làm mới</button>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Thời gian</th>
+                  <th>Nội dung</th>
+                  <th>Nền tảng</th>
+                  <th>Điểm rủi ro</th>
+                  <th>Kiểu quét</th>
+                  <th>Trạng thái đăng</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="history-table-body">
+                <!-- History rows will be appended here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Rules List -->
+      <section id="rules-tab" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <h2>Danh sách quy tắc quét chính sách</h2>
+            <div class="header-actions" id="admin-rules-action-container">
+              <!-- Enabled only if admin configured -->
+              <button class="btn btn-primary btn-small hidden" id="btn-show-add-rule-modal">+ Thêm Quy Tắc</button>
+              <span class="badge badge-warning" id="rules-admin-disabled-badge">Chỉ đọc (Cần Admin Token)</span>
+            </div>
+          </div>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Nền tảng</th>
+                  <th>Nhóm chính sách</th>
+                  <th>Tên quy tắc</th>
+                  <th>Từ khóa / Cụm từ</th>
+                  <th>Độ nghiêm trọng</th>
+                  <th>Xử lý rủi ro</th>
+                  <th>Nguồn</th>
+                  <th class="admin-only-column hidden">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="rules-table-body">
+                <!-- Rules will be appended here -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 4: System Settings -->
+      <section id="settings-tab" class="tab-panel">
+        <div class="card settings-card">
+          <div class="card-header">
+            <h2>Cấu hình hệ thống</h2>
+          </div>
+          <div class="settings-grid">
+            <div class="settings-section">
+              <h3>Trạng thái kết nối AI</h3>
+              <div class="status-block">
+                <div class="status-row">
+                  <span class="status-label">Trạng thái cấu hình Gemini API:</span>
+                  <span class="badge" id="settings-gemini-config">Đang kiểm tra...</span>
+                </div>
+                <div class="status-row">
+                  <span class="status-label">Model sử dụng:</span>
+                  <span id="settings-gemini-model">--</span>
+                </div>
+                <div class="status-row">
+                  <span class="status-label">Trạng thái kết nối hiện tại:</span>
+                  <span class="badge" id="settings-gemini-reachable">Chưa thử nghiệm</span>
+                </div>
+                <div class="status-actions">
+                  <button class="btn btn-secondary" id="btn-test-connection">Test Connection</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-section">
+              <h3>Dữ liệu gói chính sách (Rule Pack)</h3>
+              <div class="status-block">
+                <div class="status-row">
+                  <span class="status-label">Phiên bản quy tắc:</span>
+                  <span id="settings-rule-version">--</span>
+                </div>
+                <div class="status-row">
+                  <span class="status-label">Tổng số quy tắc hoạt động:</span>
+                  <span id="settings-rule-count">0</span>
+                </div>
+                <div class="status-row">
+                  <span class="status-label">Lần rà soát cuối:</span>
+                  <span id="settings-rule-reviewed">--</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="settings-section" id="section-admin-token-input">
+              <h3>Xác thực quyền quản trị (Admin Token)</h3>
+              <p class="section-subtitle">Nhập Token Admin được thiết lập trong file `.env` trên máy chủ của bạn để mở khóa tính năng thêm/xóa quy tắc.</p>
+              <div class="token-input-group">
+                <input type="password" id="admin-token-input" placeholder="Nhập RULES_ADMIN_TOKEN...">
+                <button class="btn btn-primary" id="btn-save-admin-token">Áp dụng</button>
+              </div>
+              <div class="status-row margin-top">
+                <span class="status-label">Trạng thái phân quyền:</span>
+                <span class="badge badge-secondary" id="settings-admin-status">Chưa được cấp quyền</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: Add Rule -->
+  <div class="modal-backdrop hidden" id="add-rule-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Thêm Quy Tắc Mới</h3>
+        <button class="btn-close" id="btn-close-rule-modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="add-rule-form">
+          <div class="form-group">
+            <label for="rule-title">Tên quy tắc (Title) <span class="required">*</span></label>
+            <input type="text" id="rule-title" required placeholder="Ví dụ: Giảm cân cấp tốc">
+          </div>
+          
+          <div class="form-row">
+            <div class="form-group half">
+              <label for="rule-platform">Nền tảng</label>
+              <select id="rule-platform">
+                <option value="all">Tất cả (All)</option>
+                <option value="tiktok">TikTok</option>
+                <option value="facebook">Facebook</option>
+                <option value="instagram">Instagram</option>
+              </select>
+            </div>
+            <div class="form-group half">
+              <label for="rule-category">Nhóm chính sách <span class="required">*</span></label>
+              <select id="rule-category" required>
+                <option value="scam">Scam/Lừa đảo</option>
+                <option value="health">Sức khỏe (Health)</option>
+                <option value="finance">Tài chính (Finance)</option>
+                <option value="regulated_goods">Hàng hóa bị kiểm soát</option>
+                <option value="adult">18+/Adult</option>
+                <option value="toxic">Từ ngữ độc hại/Công kích</option>
+                <option value="misinformation">Tin sai lệch</option>
+                <option value="spam">Spam/Chèo kéo</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group half">
+              <label for="rule-pattern">Từ khóa hoặc cụm từ <span class="required">*</span></label>
+              <input type="text" id="rule-pattern" required placeholder="Ví dụ: cam kết 100%">
+            </div>
+            <div class="form-group half">
+              <label for="rule-pattern-type">Kiểu so khớp</label>
+              <select id="rule-pattern-type">
+                <option value="keyword">Từ khóa đơn (Keyword)</option>
+                <option value="phrase">Cụm từ (Phrase)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group half">
+              <label for="rule-severity">Mức độ nghiêm trọng (1-5) <span class="required">*</span></label>
+              <select id="rule-severity" required>
+                <option value="1">1 (Rất thấp)</option>
+                <option value="2">2 (Thấp)</option>
+                <option value="3" selected>3 (Trung bình)</option>
+                <option value="4">4 (Cao)</option>
+                <option value="5">5 (Nghiêm trọng)</option>
+              </select>
+            </div>
+            <div class="form-group half">
+              <label for="rule-action">Hành động xử lý <span class="required">*</span></label>
+              <select id="rule-action" required>
+                <option value="warning">Cảnh báo (Warning)</option>
+                <option value="needs_disclosure">Cần nhãn thông tin (Needs Disclosure)</option>
+                <option value="restricted">Hạn chế phân phối (Restricted)</option>
+                <option value="prohibited">Cấm đăng nguyên văn (Prohibited)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="rule-explanation">Giải thích lý do vi phạm <span class="required">*</span></label>
+            <textarea id="rule-explanation" required placeholder="Giải thích cho người dùng lý do đoạn này vi phạm chính sách của platform..." rows="3"></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="rule-guidance">Hướng dẫn sửa an toàn</label>
+            <input type="text" id="rule-guidance" placeholder="Ví dụ: Chỉ nêu trải nghiệm thực tế không đưa ra cam kết tuyệt đối.">
+          </div>
+
+          <div class="form-group">
+            <label for="rule-url">Link chính sách chính thức (Chỉ đọc tham khảo)</label>
+            <input type="url" id="rule-url" placeholder="https://...">
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="btn-cancel-rule-modal">Hủy bỏ</button>
+        <button class="btn btn-primary" id="btn-save-rule">Lưu Quy Tắc</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
