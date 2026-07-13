@@ -3,6 +3,7 @@ import { normalizeText } from './textNormalizer.js';
 import { scanRules } from './ruleEngine.js';
 import { calculateRisk } from './riskScorer.js';
 import { getActiveRules } from './policyPackService.js';
+import { getRelevantPolicies } from './policyStore.js';
 import crypto from 'crypto';
 
 // Placeholder for geminiService, which will be integrated in Step 6
@@ -33,10 +34,14 @@ export async function runAnalysis(text, platforms, contentType, options) {
     requiredChecks.push('Khai báo nội dung quảng cáo/tài trợ khi đăng bài.');
   }
 
+  // Retrieve relevant official policy excerpts to ground the analysis
+  const seedCategories = [...new Set(ruleFindings.map(f => f.category))];
+  const policyReferences = getRelevantPolicies(platforms, seedCategories, text, 5);
+
   const apiKey = process.env.GEMINI_API_KEY;
   if (apiKey && geminiService) {
     try {
-      const aiResult = await geminiService.analyzeContext(text, platforms, contentType, options);
+      const aiResult = await geminiService.analyzeContext(text, platforms, contentType, options, policyReferences);
       if (aiResult) {
         engineMode = 'hybrid';
         modelName = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
@@ -181,7 +186,8 @@ export async function runAnalysis(text, platforms, contentType, options) {
     })),
     safeRewrite,
     requiredChecks,
-    limitations: 'Đây là đánh giá hỗ trợ, không phải quyết định của nền tảng.'
+    policyReferences,
+    limitations: 'Đây là đánh giá hỗ trợ dựa trên quy tắc và trích dẫn chính sách chính thức, không phải quyết định của nền tảng.'
   };
 }
 

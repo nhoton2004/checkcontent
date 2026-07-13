@@ -54,6 +54,7 @@
             </div>
             
             <div class="editor-wrapper">
+              <div class="editor-highlight" id="editor-highlight" aria-hidden="true"></div>
               <textarea id="editor-input" placeholder="Dán caption, kịch bản video hoặc hashtag của bạn vào đây..." maxlength="5000"></textarea>
             </div>
 
@@ -188,6 +189,17 @@
                 <ul class="checklist-items" id="checklist-items-container">
                   <!-- Checklist items -->
                 </ul>
+              </div>
+
+              <!-- Policy References Section -->
+              <div class="result-section hidden" id="section-policy">
+                <div class="section-title">
+                  <h4>📚 Trích dẫn chính sách chính thức liên quan</h4>
+                </div>
+                <p class="section-subtitle">Các đoạn dưới được truy xuất từ tài liệu chính thức của nền tảng để làm căn cứ đánh giá.</p>
+                <div class="policy-refs" id="policy-refs-container">
+                  <!-- Policy references will be appended here -->
+                </div>
               </div>
 
               <!-- Feedback Section -->
@@ -373,6 +385,7 @@
                 <option value="toxic">Từ ngữ độc hại/Công kích</option>
                 <option value="misinformation">Tin sai lệch</option>
                 <option value="spam">Spam/Chèo kéo</option>
+                <option value="banned_term">Từ bị chặn (nền tảng)</option>
               </select>
             </div>
           </div>

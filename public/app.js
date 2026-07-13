@@ -55,6 +55,7 @@ const elements = {
   findingsListContainer: document.getElementById('findings-list-container'),
   
   checklistItemsContainer: document.getElementById('checklist-items-container'),
+  policyRefsContainer: document.getElementById('policy-refs-container'),
   
   // Feedback
   feedbackPublishStatus: document.getElementById('feedback-publish-status'),
@@ -131,7 +132,15 @@ const translations = {
     toxic: 'Độc hại/Công kích',
     misinformation: 'Tin sai lệch',
     spam: 'Spam/Chèo kéo',
-    other: 'Khác'
+    other: 'Khác',
+    banned_term: 'Từ bị chặn',
+    violence: 'Bạo lực',
+    hate_speech: 'Thù địch',
+    self_harm: 'Tự hại',
+    dangerous_weight_loss: 'Giảm cân nguy hiểm',
+    animal_cruelty: 'Ngược đãi động vật',
+    human_trafficking: 'Buôn người',
+    harassment: 'Quấy rối/Bắt nạt'
   },
   decision: {
     warning: 'Cảnh báo',
@@ -223,11 +232,58 @@ function initEditor() {
   elements.editorInput.addEventListener('input', () => {
     const len = elements.editorInput.value.length;
     elements.charCount.textContent = `${len}/5000`;
+    clearEditorHighlights();
+  });
+
+  elements.editorInput.addEventListener('scroll', () => {
+    const backdrop = document.getElementById('editor-highlight');
+    if (backdrop) backdrop.scrollTop = elements.editorInput.scrollTop;
   });
 
   elements.btnScan.addEventListener('click', runContentScan);
   elements.btnCopyRewrite.addEventListener('click', copySafeRewrite);
   elements.btnSubmitFeedback.addEventListener('click', submitScanFeedback);
+}
+
+function clearEditorHighlights() {
+  const backdrop = document.getElementById('editor-highlight');
+  if (backdrop) backdrop.innerHTML = '';
+}
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+// Render <mark> spans behind the editor for every finding with coordinates
+function renderEditorHighlights(text, findings) {
+  const backdrop = document.getElementById('editor-highlight');
+  if (!backdrop) return;
+
+  const ranges = findings
+    .filter(f => typeof f.startIndex === 'number' && typeof f.endIndex === 'number' && f.endIndex > f.startIndex)
+    .map(f => ({ start: f.startIndex, end: f.endIndex, sev: f.severity || 3 }))
+    .sort((a, b) => a.start - b.start);
+
+  if (ranges.length === 0) {
+    backdrop.innerHTML = '';
+    return;
+  }
+
+  let html = '';
+  let cursor = 0;
+  for (const r of ranges) {
+    if (r.start < cursor) continue; // skip overlapping ranges
+    html += escapeHtml(text.slice(cursor, r.start));
+    const slice = text.slice(r.start, r.end);
+    html += `<mark class="sev-${r.sev}">${escapeHtml(slice)}</mark>`;
+    cursor = r.end;
+  }
+  html += escapeHtml(text.slice(cursor));
+
+  backdrop.innerHTML = html;
+  backdrop.scrollTop = elements.editorInput.scrollTop;
 }
 
 async function runContentScan() {
@@ -253,6 +309,7 @@ async function runContentScan() {
   elements.emptyState.classList.add('hidden');
   elements.loadingState.classList.remove('hidden');
   elements.resultsContent.classList.add('hidden');
+  clearEditorHighlights();
   
   elements.btnScan.disabled = true;
   elements.scanSpinner.classList.remove('hidden');
@@ -405,6 +462,9 @@ function renderScanResults(data) {
 
   // Checklist rendering
   elements.checklistItemsContainer.innerHTML = '';
+
+  // Highlight matched phrases directly inside the editor
+  renderEditorHighlights(elements.editorInput.value, data.findings);
   if (data.requiredChecks && data.requiredChecks.length > 0) {
     elements.checklistItemsContainer.parentNode.classList.remove('hidden');
     data.requiredChecks.forEach(check => {
@@ -421,11 +481,43 @@ function renderScanResults(data) {
     const li = document.createElement('li');
     li.className = 'checklist-item';
     li.innerHTML = `
-      <span class="checklist-icon" style="color: var(--color-success)">✓</span>
-      <span>Chưa có checklist đặc biệt. Sẵn sàng xuất bản.</span>
+      <span class="checklist-icon" style="color: var(--color-info)">ℹ️</span>
+      <span>Chưa phát hiện rủi ro rõ rệt từ bộ quy tắc, nhưng nội dung <strong>vẫn có thể bị nền tảng lọc</strong>. Hãy kiểm tra kỹ trước khi đăng.</span>
     `;
     elements.checklistItemsContainer.appendChild(li);
   }
+
+  // Policy references (trích dẫn chính sách chính thức liên quan)
+  renderPolicyReferences(data.policyReferences);
+}
+
+function renderPolicyReferences(refs) {
+  const container = elements.policyRefsContainer;
+  const section = document.getElementById('section-policy');
+  container.innerHTML = '';
+
+  if (!refs || refs.length === 0) {
+    section.classList.add('hidden');
+    return;
+  }
+  section.classList.remove('hidden');
+
+  refs.forEach(ref => {
+    const div = document.createElement('div');
+    div.className = 'policy-ref-item';
+    const source = ref.sourceUrl
+      ? `<a href="${ref.sourceUrl}" target="_blank" rel="noopener">${escapeHtml(ref.sourceUrl)}</a>`
+      : 'Nguồn nội bộ';
+    div.innerHTML = `
+      <div class="policy-ref-head">
+        <span class="badge badge-secondary">${translations.platform[ref.platform] || ref.platform}</span>
+        <span class="policy-ref-title">${escapeHtml(ref.title || '')}</span>
+      </div>
+      <p class="policy-ref-excerpt">${escapeHtml(ref.excerpt || '')}</p>
+      <div class="policy-ref-source">${source}</div>
+    `;
+    container.appendChild(div);
+  });
 }
 
 function copySafeRewrite() {

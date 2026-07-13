@@ -67,7 +67,7 @@ const responseSchema = {
   required: ['risk_adjustment', 'findings']
 };
 
-export async function analyzeContext(text, platforms, contentType, options) {
+export async function analyzeContext(text, platforms, contentType, options, policyReferences = []) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey || apiKey.trim() === '') {
     return null; // Fallback to rule-only mode transparently
@@ -90,12 +90,15 @@ Thông tin bài đăng:
 - Có tài trợ/branded content: ${options.isBrandedContent ? 'Có' : 'Không'}
 - Được tạo hoàn toàn bằng AI: ${options.isAiGenerated ? 'Có' : 'Không'}
 
-Nguyên tắc phân tích:
-1. Không khẳng định chắc chắn nền tảng sẽ khóa bài.
-2. Không gợi ý sử dụng teencode, ký tự đặc biệt, viết sai chính tả, chèn dấu chấm/khoảng trắng để né kiểm duyệt (bypass).
-3. Đề xuất safe_rewrite trung thực, tuân thủ chính sách nhưng vẫn giữ được thông điệp cốt lõi của người viết.
-4. Đánh giá rủi ro dựa trên ngữ cảnh thực tế của câu chữ chứ không chỉ dựa vào sự xuất hiện của từ khóa độc lập.
-`;
+   Nguyên tắc phân tích:
+  1. Không khẳng định chắc chắn nền tảng sẽ khóa bài.
+  2. Không gợi ý sử dụng teencode, ký tự đặc biệt, viết sai chính tả, chèn dấu chấm/khoảng trắng để né kiểm duyệt (bypass).
+  3. Đề xuất safe_rewrite trung thực, tuân thủ chính sách nhưng vẫn giữ được thông điệp cốt lõi của người viết.
+  4. Đánh giá rủi ro dựa trên ngữ cảnh thực tế của câu chữ chứ không chỉ dựa vào sự xuất hiện của từ khóa độc lập.
+
+  Dưới đây là các trích dẫn CHÍNH SÁCH CHÍNH THỨC liên quan đã được truy xuất từ tài liệu của nền tảng (dùng làm căn cứ phân tích, không tự bịa thêm):
+  ${policyReferences.length ? policyReferences.map((p, i) => `[${i + 1}] (${p.platform}/${p.category}) ${p.title}: ${p.excerpt}`).join('\n  ') : '(không có trích dẫn nào được truy xuất)'}
+ `;
 
   // Wrap SDK generateContent in a timeout Promise
   const apiCallPromise = ai.models.generateContent({

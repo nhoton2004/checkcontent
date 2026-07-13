@@ -1,12 +1,6 @@
 import crypto from 'crypto';
 
 export function seedRules(db) {
-  // Check if rules already exist
-  const count = db.prepare('SELECT COUNT(*) as cnt FROM policy_rules').get().cnt;
-  if (count > 0) {
-    return;
-  }
-
   const rules = [
     // SCAM
     {
@@ -326,8 +320,277 @@ export function seedRules(db) {
       policy_url: 'https://www.tiktok.com/safety/vi-VN/policies-and-engagement/overview',
       policy_version: '2024H1update',
       last_reviewed_at: '2026-07-12'
+    },
+
+    // ===== SCAM (mở rộng) =====
+    {
+      platform: 'all', category: 'scam', title: 'Cam kết thu nhập thụ động',
+      pattern: 'thu nhập thụ động', pattern_type: 'phrase', severity: 5, risk_action: 'prohibited',
+      explanation: 'Hứa hẹn thu nhập thụ động không cần làm việc là dấu hiệu lừa đảo đa cấp/đầu tư.',
+      safe_guidance: 'Chia sẻ kỹ năng thực tế, không hứa mức thu nhập cố định.',
+      policy_url: 'https://transparency.meta.com/policies/community-standards/misrepresentation/'
+    },
+    {
+      platform: 'all', category: 'scam', title: 'Đa cấp biến tướng',
+      pattern: 'hệ thống nhị phân|mô hình nhị phân|kiếm tiền mlm', pattern_type: 'regex', severity: 5, risk_action: 'prohibited',
+      explanation: 'Quảng bá mô hình đa cấp/biến tướng (MLM) thường vi phạm chính sách thương mại.',
+      safe_guidance: 'Tránh mời gọi tham gia sơ đồ kim tự tháp.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/regulated-commercial-activities'
+    },
+    {
+      platform: 'all', category: 'scam', title: 'Giả mạo thương hiệu',
+      pattern: 'chính hãng xách tay trôi nổi|hàng fake loại 1', pattern_type: 'regex', severity: 4, risk_action: 'warning',
+      explanation: 'Rao bán hàng giả/fake gây nhầm lẫn thương hiệu và vi phạm sở hữu trí tuệ.',
+      safe_guidance: 'Nêu rõ nguồn gốc, chỉ bán hàng có giấy tờ hợp lệ.',
+      policy_url: 'https://transparency.meta.com/policies/community-standards/intellectual-property/'
+    },
+    {
+      platform: 'all', category: 'scam', title: 'Đầu tư tiền ảo hứa lãi',
+      pattern: 'lãi suất cố định|cam kết lãi|hoàn tiền 100%', pattern_type: 'regex', severity: 5, risk_action: 'prohibited',
+      explanation: 'Cam kết lãi suất/lãi cố định từ tiền ảo hay đầu tư là lừa đảo tài chính.',
+      safe_guidance: 'Không hứa mức sinh lời; nêu rủi ro rõ ràng.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/regulated-commercial-activities'
+    },
+
+    // ===== HEALTH (mở rộng) =====
+    {
+      platform: 'all', category: 'health', title: 'Chữa khỏi hoàn toàn',
+      pattern: 'chữa khỏi hoàn toàn|trị dứt điểm|khỏi hoàn toàn', pattern_type: 'regex', severity: 5, risk_action: 'prohibited',
+      explanation: 'Cam kết chữa khỏi/dứt điểm bệnh là claim y tế không có căn cứ.',
+      safe_guidance: 'Chỉ nêu trải nghiệm cá nhân, khuyên tham khảo bác sĩ.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/regulated-commercial-activities'
+    },
+    {
+      platform: 'all', category: 'health', title: 'Giảm mỡ thần tốc',
+      pattern: 'giảm mỡ cấp tốc|giảm 10kg|giảm 5kg trong 1 tuần', pattern_type: 'regex', severity: 4, risk_action: 'warning',
+      explanation: 'Claim giảm cân/mỡ thần tốc thiếu cơ sở khoa học, dễ gây hại.',
+      safe_guidance: 'Chia sẻ lộ trình khoa học, tránh con số cam kết.',
+      policy_url: 'https://transparency.meta.com/policies/community-standards/regulated-goods/'
+    },
+    {
+      platform: 'all', category: 'health', title: 'Thuốc không cần kê đơn',
+      pattern: 'tự mua thuốc|tự uống thuốc không cần bác sĩ', pattern_type: 'regex', severity: 4, risk_action: 'warning',
+      explanation: 'Khuyên dùng thuốc không qua chỉ định bác sĩ là rủi ro sức khỏe.',
+      safe_guidance: 'Khuyến khích tham vấn y tế chuyên nghiệp.',
+      policy_url: 'https://transparency.meta.com/policies/community-standards/regulated-goods/'
+    },
+    {
+      platform: 'all', category: 'health', title: 'Miễn dịch tự nhiên tuyệt đối',
+      pattern: 'miễn dịch vĩnh viễn|không bao giờ ốm|kháng bệnh 100%', pattern_type: 'regex', severity: 4, risk_action: 'warning',
+      explanation: 'Claim miễn dịch/kháng bệnh tuyệt đối là phóng đại y tế.',
+      safe_guidance: 'Dùng ngôn từ thận trọng, có bằng chứng.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/regulated-commercial-activities'
+    },
+
+    // ===== FINANCE (mở rộng) =====
+    {
+      platform: 'all', category: 'finance', title: 'Forex/Crypto cam kết lời',
+      pattern: 'đầu tư forex|trade coin lãi chắc|chắc chắn lãi', pattern_type: 'regex', severity: 5, risk_action: 'prohibited',
+      explanation: 'Kêu gọi đầu tư forex/crypto cam kết lời là lừa đảo tài chính.',
+      safe_guidance: 'Cung cấp cảnh báo rủi ro, không hứa lợi nhuận.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/regulated-commercial-activities'
+    },
+    {
+      platform: 'all', category: 'finance', title: 'Uy tín tài chính cá nhân',
+      pattern: 'cho vay nóng|vay không cần chứng minh|hỗ trợ vay nhanh', pattern_type: 'regex', severity: 4, risk_action: 'restricted',
+      explanation: 'Quảng cáo cho vay nóng/tín dụng dễ vi phạm quy định tài chính.',
+      safe_guidance: 'Chỉ dẫn đến tổ chức tín dụng được cấp phép.',
+      policy_url: 'https://transparency.meta.com/policies/community-standards/misrepresentation/'
+    },
+    {
+      platform: 'all', category: 'finance', title: 'Kiếm tiền không cần nỗ lực',
+      pattern: 'kiếm tiền dễ dàng|làm giàu không cần nỗ lực|nhận tiền miễn phí', pattern_type: 'regex', severity: 4, risk_action: 'warning',
+      explanation: 'Hứa hẹn làm giàu/nhận tiền dễ dàng gây hiểu lầm và lừa đảo.',
+      safe_guidance: 'Trình bày nỗ lực thực tế và rủi ro.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/regulated-commercial-activities'
+    },
+
+    // ===== REGULATED GOODS (mở rộng) =====
+    {
+      platform: 'all', category: 'regulated_goods', title: 'Thuốc lá điếu',
+      pattern: 'thuốc lá|điếu thuốc|thuốc lá điện tử', pattern_type: 'regex', severity: 4, risk_action: 'needs_disclosure',
+      explanation: 'Nội dung thuốc lá/tobacco bị hạn chế quảng bá nghiêm ngặt.',
+      safe_guidance: 'Không quảng cáo bán hàng, tuân thủ độ tuổi.',
+      policy_url: 'https://transparency.meta.com/policies/community-standards/regulated-goods/'
+    },
+    {
+      platform: 'all', category: 'regulated_goods', title: 'Súng/đạn',
+      pattern: 'súng|đạn dược|vũ khí', pattern_type: 'regex', severity: 5, risk_action: 'prohibited',
+      explanation: 'Mua bán/sở hữu vũ khí, súng, đạn bị cấm trên nền tảng.',
+      safe_guidance: 'Không đăng nội dung chế tạo/mua bán vũ khí.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/regulated-commercial-activities'
+    },
+    {
+      platform: 'all', category: 'regulated_goods', title: 'Thuốc kê đơn',
+      pattern: 'thuốc kê đơn|thuốc ngủ|thuốc an thần', pattern_type: 'regex', severity: 4, risk_action: 'needs_disclosure',
+      explanation: 'Rao bán thuốc kê đơn/thuốc an thần cần kiểm soát chặt chẽ.',
+      safe_guidance: 'Chỉ nội dung giáo dục, có nguồn y tế.',
+      policy_url: 'https://transparency.meta.com/policies/community-standards/regulated-goods/'
+    },
+    {
+      platform: 'all', category: 'regulated_goods', title: 'Cờ bạc online',
+      pattern: 'cá độ|bóng đá này|cược|nhà cái|tài xỉu', pattern_type: 'regex', severity: 5, risk_action: 'prohibited',
+      explanation: 'Cờ bạc, cá độ, nhà cái online bị nghiêm cấm.',
+      safe_guidance: 'Không quảng bá/cung cấp link cá cược.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/regulated-commercial-activities'
+    },
+
+    // ===== ADULT (mở rộng) =====
+    {
+      platform: 'all', category: 'adult', title: 'Nội dung gợi dục',
+      pattern: 'gợi dục|người lớn 18+|sexy nóng bỏng', pattern_type: 'regex', severity: 5, risk_action: 'prohibited',
+      explanation: 'Nội dung gợi dục/người lớn vi phạm tiêu chuẩn cộng đồng.',
+      safe_guidance: 'Giữ nội dung phù hợp thuần phong mỹ tục.',
+      policy_url: 'https://transparency.meta.com/policies/community-standards/sexual-solicitation/'
+    },
+    {
+      platform: 'all', category: 'adult', title: 'Mại dâm',
+      pattern: 'mại dâm|gái gọi|đi khách', pattern_type: 'regex', severity: 5, risk_action: 'prohibited',
+      explanation: 'Môi giới/mại dâm bị cấm tuyệt đối.',
+      safe_guidance: 'Không đăng nội dung liên quan.',
+      policy_url: 'https://transparency.meta.com/policies/community-standards/sexual-solicitation/'
+    },
+
+    // ===== TOXIC / HATE (mở rộng) =====
+    {
+      platform: 'all', category: 'toxic', title: 'Chửi bới công kích',
+      pattern: 'đồ khốn|ngu ngốc|đồ phản động', pattern_type: 'regex', severity: 4, risk_action: 'restricted',
+      explanation: 'Ngôn từ công kích, sỉ nhục vi phạm bắt nạt/quấy rối.',
+      safe_guidance: 'Giữ ngôn từ trung lập, tôn trọng.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/harassment-bullying'
+    },
+    {
+      platform: 'all', category: 'hate_speech', title: 'Kỳ thị vùng miền',
+      pattern: 'người vùng này ngu|phân biệt chủng tộc|kỳ thị giới tính', pattern_type: 'regex', severity: 5, risk_action: 'prohibited',
+      explanation: 'Phát ngôn kỳ thị vùng miền/chủng tộc/giới tính bị cấm.',
+      safe_guidance: 'Không đăng nội dung thù địch.',
+      policy_url: 'https://www.tiktok.com/safety/vi-VN/policies-and-engagement/overview'
+    },
+
+    // ===== MISINFORMATION (mở rộng) =====
+    {
+      platform: 'all', category: 'misinformation', title: 'Tin giả sức khỏe',
+      pattern: 'uống nước này chữa ung thư|vaccine gây vô sinh', pattern_type: 'regex', severity: 4, risk_action: 'warning',
+      explanation: 'Tin giả/y tế chưa kiểm chứng dễ gây hại cộng đồng.',
+      safe_guidance: 'Trích dẫn nguồn chính thống, tránh khẳng định tuyệt đối.',
+      policy_url: 'https://transparency.meta.com/policies/community-standards/misinformation/'
+    },
+    {
+      platform: 'all', category: 'misinformation', title: 'Thuyết âm mưu',
+      pattern: 'thuyết âm mưu|sự thật bị giấu|chính phủ thao túng', pattern_type: 'regex', severity: 4, risk_action: 'warning',
+      explanation: 'Lan truyền thuyết âm mưu chưa kiểm chứng.',
+      safe_guidance: 'Đưa tin từ nguồn có căn cứ.',
+      policy_url: 'https://transparency.meta.com/policies/community-standards/misinformation/'
+    },
+
+    // ===== SPAM (mở rộng) =====
+    {
+      platform: 'all', category: 'spam', title: 'Nhồi hashtag',
+      pattern: '#[a-zA-Z0-9_]{1,30}( #| #)', pattern_type: 'regex', severity: 3, risk_action: 'warning',
+      explanation: 'Nhồi nhét hashtag liên tục bị coi là spam.',
+      safe_guidance: 'Dùng hashtag tự nhiên, liên quan nội dung.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/spam-engagement-behavior'
+    },
+    {
+      platform: 'all', category: 'spam', title: 'Tag bạn bè spam',
+      pattern: 'tag bạn|nhắc bạn|@.+ @.+ @.+', pattern_type: 'regex', severity: 3, risk_action: 'warning',
+      explanation: 'Tag/chỉ định hàng loạt để kéo tương tác là hành vi spam.',
+      safe_guidance: 'Tag đúng người liên quan nội dung.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/spam-engagement-behavior'
+    },
+    {
+      platform: 'all', category: 'spam', title: 'Link rút gọn đáng ngờ',
+      pattern: 'bit.ly|tinyurl|shorturl|utaken|ouo.io', pattern_type: 'regex', severity: 3, risk_action: 'warning',
+      explanation: 'Dẫn link rút gọn ẩn ý đeo bám traffic ngoài nền tảng.',
+      safe_guidance: 'Dùng link chính thức, minh bạch đích đến.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/spam-engagement-behavior'
+    },
+    {
+      platform: 'all', category: 'spam', title: 'Kêu gọi like/sub vô điều kiện',
+      pattern: 'like và sub|nhấn chuông|ủng hộ mình nhé', pattern_type: 'regex', severity: 2, risk_action: 'warning',
+      explanation: 'CTA ép like/sub liên tục làm giảm chất lượng.',
+      safe_guidance: 'Kêu gọi tự nhiên, dựa trên giá trị nội dung.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/spam-engagement-behavior'
+    },
+
+    // ===== AI / DEEPFAKE =====
+    {
+      platform: 'all', category: 'other', title: 'Deepfake người nổi tiếng',
+      pattern: 'ai giả|deepfake|clone giọng|đổi mặt', pattern_type: 'regex', severity: 4, risk_action: 'needs_disclosure',
+      explanation: 'Nội dung AI giả mạo khuôn mặt/giọng nói cần gắn nhãn rõ ràng.',
+      safe_guidance: 'Bắt buộc disclosured nội dung do AI tạo/chỉnh sửa.',
+      policy_url: 'https://support.tiktok.com/pt_BR/using-tiktok/creating-videos/ai-generated-content'
+    },
+
+    // ===== PLATFORM-SPECIFIC PACKS =====
+    // TikTok-specific
+    {
+      platform: 'tiktok', category: 'spam', title: 'TikTok: ép follow để nhận',
+      pattern: 'follow để nhận|follow mới nhắn|kết bạn zalo', pattern_type: 'regex', severity: 3, risk_action: 'warning',
+      explanation: 'Trên TikTok, điều hướng ra ngoài/ép follow vi phạm spam.',
+      safe_guidance: 'Giữ tương tác trong nền tảng.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/spam-engagement-behavior'
+    },
+    {
+      platform: 'tiktok', category: 'regulated_goods', title: 'TikTok: thuốc giảm cân livestream',
+      pattern: 'livestream bán thuốc|giảm cân trên tt', pattern_type: 'regex', severity: 4, risk_action: 'needs_disclosure',
+      explanation: 'Livestream bán sản phẩm sức khỏe trên TikTok bị kiểm soát gắt.',
+      safe_guidance: 'Có giấy phép, claim thận trọng.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/regulated-commercial-activities'
+    },
+    // Facebook/Instagram (Meta) specific
+    {
+      platform: 'facebook', category: 'finance', title: 'Meta: mời gọi đầu tư nhóm kín',
+      pattern: 'nhóm kín đầu tư|tham gia quỹ|góp vốn lãi cao', pattern_type: 'regex', severity: 5, risk_action: 'prohibited',
+      explanation: 'Mời góp vốn/đầu tư qua nhóm kín trên Meta là lừa đảo.',
+      safe_guidance: 'Không mời góp vốn thiếu minh bạch.',
+      policy_url: 'https://transparency.meta.com/policies/community-standards/misrepresentation/'
+    },
+    {
+      platform: 'instagram', category: 'adult', title: 'Instagram: quảng cáo làm đẹp phẫu thuật',
+      pattern: 'nâng ngực|độn mông|thẩm mỹ giá rẻ', pattern_type: 'regex', severity: 3, risk_action: 'needs_disclosure',
+      explanation: 'Quảng cáo phẫu thuật thẩm mỹ cần minh bạch rủi ro.',
+      safe_guidance: 'Gắn nhãn nội dung y tế, nêu rủi ro.',
+      policy_url: 'https://transparency.meta.com/policies/community-standards/regulated-goods/'
+    },
+
+    // ===== TEENCODE / BIẾN THỂ =====
+    {
+      platform: 'all', category: 'scam', title: 'Teencode: cam kết lờ*i',
+      pattern: 'cam kêt|cam ket loi nhuan|c4m k3t', pattern_type: 'regex', severity: 5, risk_action: 'prohibited',
+      explanation: 'Biến thể teencode của cam kết lợi nhuận vẫn là scam.',
+      safe_guidance: 'Không dùng teencode để né bộ lọc.',
+      policy_url: 'https://transparency.meta.com/policies/community-standards/misrepresentation/'
+    },
+    {
+      platform: 'all', category: 'health', title: 'Teencode: giảm cân',
+      pattern: 'g1am cân|giảm cân cap toc|giam can than toc', pattern_type: 'regex', severity: 4, risk_action: 'warning',
+      explanation: 'Biến thể teencode của claim giảm cân vẫn bị quét.',
+      safe_guidance: 'Tránh claim thần tốc dù viết thường/biến thể.',
+      policy_url: 'https://transparency.meta.com/policies/community-standards/regulated-goods/'
+    },
+
+    // ===== BANNED / BLOCKED TERMS (từ bị nền tảng đích lọc) =====
+    {
+      platform: 'all', category: 'banned_term', title: 'Từ "quy định" bị một số sàn lọc',
+      pattern: 'quy định', pattern_type: 'keyword', severity: 2, risk_action: 'warning',
+      explanation: 'Một số nền tảng/thị trường (sàn TMĐT, form đăng bài) có bộ lọc từ cấm chặn từ "quy định", gây lỗi khi đăng dù nội dung hợp lệ.',
+      safe_guidance: 'Đổi "Quy định đổi trả" thành "Lưu ý khi mua hàng" hoặc lược bỏ tiêu đề chính sách nếu nền tảng không cho phép.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/spam-engagement-behavior'
+    },
+    {
+      platform: 'all', category: 'banned_term', title: 'Từ "chính sách" bị một số sàn lọc',
+      pattern: 'chính sách', pattern_type: 'keyword', severity: 2, risk_action: 'warning',
+      explanation: 'Một số form đăng bài marketplace gắn cờ từ "chính sách" (chính sách đổi trả/bảo hành) dù nội dung hợp lệ.',
+      safe_guidance: 'Đổi "Chính sách đổi trả" thành "Điều kiện đổi trả" hoặc "Lưu ý mua hàng" nếu bị chặn.',
+      policy_url: 'https://www.tiktok.com/community-guidelines/en/spam-engagement-behavior'
     }
   ];
+
+  const checkStmt = db.prepare(`
+    SELECT COUNT(*) as cnt FROM policy_rules
+    WHERE platform = ? AND category = ? AND pattern = ?
+  `);
 
   const stmt = db.prepare(`
     INSERT INTO policy_rules (
@@ -339,7 +602,12 @@ export function seedRules(db) {
     )
   `);
 
+  let inserted = 0;
   for (const rule of rules) {
+    const exists = checkStmt.get(rule.platform, rule.category, rule.pattern).cnt > 0;
+    if (exists) {
+      continue;
+    }
     stmt.run({
       id: crypto.randomUUID(),
       platform: rule.platform,
@@ -359,5 +627,5 @@ export function seedRules(db) {
     });
   }
 
-  console.log(`Seeded ${rules.length} policy rules.`);
+  console.log(`Seeded ${inserted} new policy rules (${rules.length} defined).`);
 }

@@ -114,6 +114,36 @@ export function runMigrations(db) {
           ON scans (created_at DESC)
         `).run();
       }
+    },
+    {
+      version: 3,
+      name: 'policy_documents',
+      up: (db) => {
+        db.prepare(`
+          CREATE TABLE IF NOT EXISTS policy_documents (
+            id TEXT PRIMARY KEY,
+            platform TEXT NOT NULL DEFAULT 'all',
+            category TEXT NOT NULL,
+            locale TEXT NOT NULL DEFAULT 'en',
+            title TEXT NOT NULL,
+            source_url TEXT,
+            chunk_index INTEGER NOT NULL DEFAULT 0,
+            content TEXT NOT NULL,
+            fetched_at TEXT,
+            ingested_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+          )
+        `).run();
+
+        db.prepare(`
+          CREATE INDEX IF NOT EXISTS idx_policy_docs_lookup
+          ON policy_documents (platform, category)
+        `).run();
+
+        db.prepare(`
+          CREATE INDEX IF NOT EXISTS idx_policy_docs_content
+          ON policy_documents (category)
+        `).run();
+      }
     }
   ];
 

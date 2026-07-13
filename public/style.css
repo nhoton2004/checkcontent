@@ -252,6 +252,37 @@ textarea#editor-input {
   line-height: 1.6;
   padding: 16px;
   resize: vertical;
+  position: relative;
+  z-index: 2;
+}
+
+/* Backdrop that renders highlighted (matched) spans behind the textarea */
+.editor-highlight {
+  position: absolute;
+  inset: 0;
+  padding: 16px;
+  border: none;
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  color: transparent;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.editor-highlight mark {
+  background: rgba(255, 196, 0, 0.35);
+  color: transparent;
+  border-radius: 3px;
+}
+
+.editor-highlight mark.sev-4,
+.editor-highlight mark.sev-5 {
+  background: rgba(255, 86, 86, 0.4);
 }
 
 .char-counter {
@@ -1056,4 +1087,46 @@ select:focus {
 }
 .margin-top {
   margin-top: 16px;
+}
+
+/* Policy references */
+.policy-refs {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.policy-ref-item {
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--glass-border);
+  border-left: 3px solid var(--color-info);
+  border-radius: var(--border-radius-sm);
+  padding: 12px 14px;
+}
+.policy-ref-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.policy-ref-title {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.policy-ref-excerpt {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+  max-height: 120px;
+  overflow-y: auto;
+}
+.policy-ref-source {
+  font-size: 11px;
+  color: var(--text-muted);
+  word-break: break-all;
+}
+.policy-ref-source a {
+  color: var(--color-primary);
 }
